@@ -139,8 +139,8 @@ class PwaEndpointTests(AppTestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp["Content-Type"], "application/javascript")
         self.assertEqual(resp["Cache-Control"], "no-cache")
-        self.assertContains(resp, "/offline/")
+        self.assertContains(resp, "reach the server")   # offline screen built in
 
     def test_offline_page_is_public(self):
         resp = self.client.get("/offline/")
-        self.assertContains(resp, "You're offline")
+        self.assertContains(resp, "reach the server")

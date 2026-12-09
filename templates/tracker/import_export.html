@@ -13,17 +13,17 @@
       Download all waypoints for backup, or to import into Google My Maps, Google Earth, or a GPS app.
     </p>
     <div class="flex flex-wrap gap-2">
-      <a href="{% url 'export_locations' %}?format=csv"
+      <a href="{% url 'export_locations' %}?format=csv" download
          class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand border border-brand/30
                 hover:bg-brand/5 px-4 py-2 rounded-lg transition-all">
         📄 CSV
       </a>
-      <a href="{% url 'export_locations' %}?format=geojson"
+      <a href="{% url 'export_locations' %}?format=geojson" download
          class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand border border-brand/30
                 hover:bg-brand/5 px-4 py-2 rounded-lg transition-all">
         🗺 GeoJSON
       </a>
-      <a href="{% url 'export_locations' %}?format=kml"
+      <a href="{% url 'export_locations' %}?format=kml" download
          class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand border border-brand/30
                 hover:bg-brand/5 px-4 py-2 rounded-lg transition-all">
         🌍 KML <span class="font-normal text-slate-400">(Google Earth / My Maps)</span>

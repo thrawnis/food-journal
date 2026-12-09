@@ -147,3 +147,27 @@ class TermsAcceptanceMiddleware:
                 else:
                     return redirect("{}?next={}".format(reverse("terms"), request.path))
         return self.get_response(request)
+
+
+class PageCacheControlMiddleware:
+    """Pages hold per-user, often private data. Without an explicit header,
+    browsers and proxies may cache them heuristically, so an old copy could be
+    shown after a deploy, or a shared cache (e.g. a CDN in front) could keep
+    one. "private, no-cache": only the user's own browser may store it, and it
+    must check with the server before reusing it. Back/forward still works.
+
+    Only HTML responses that didn't set their own Cache-Control are touched;
+    static files (WhiteNoise: long-lived, content-hashed names), the service
+    worker (no-cache) and downloads keep theirs."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if (
+            not response.has_header("Cache-Control")
+            and response.get("Content-Type", "").startswith("text/html")
+        ):
+            response["Cache-Control"] = "private, no-cache"
+        return response

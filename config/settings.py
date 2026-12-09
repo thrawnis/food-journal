@@ -44,6 +44,7 @@ MIDDLEWARE = [
     "tracker.middleware.EmailVerificationMiddleware",
     "tracker.middleware.TwoFactorMiddleware",
     "tracker.middleware.TermsAcceptanceMiddleware",
+    "tracker.middleware.PageCacheControlMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -97,6 +98,11 @@ MEDIA_ROOT = BASE_DIR / "data" / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 APP_VERSION = os.environ.get("GIT_COMMIT", "dev")
+
+# Home-screen app (PWA) service worker. Off on the dev server (DEBUG=True) so
+# a cached worker never gets in the way of editing; on everywhere else. Set
+# PWA_ENABLED=True/False to override.
+PWA_ENABLED = os.environ.get("PWA_ENABLED", str(not DEBUG)).lower() == "true"
 
 GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "")
 

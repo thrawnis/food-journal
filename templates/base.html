@@ -2,11 +2,22 @@
 <html lang="en" class="h-full bg-slate-50">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#6366f1">
+  {# viewport-fit=cover lets the page use the whole screen around the notch / #}
+  {# Dynamic Island / home indicator; the env(safe-area-inset-*) rules below #}
+  {# keep content clear of them. Pinch-zoom stays enabled on purpose. #}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  {# The app has a light theme only: say so, so iOS dark mode doesn't render #}
+  {# form controls dark on the light page. #}
+  <meta name="color-scheme" content="light">
+  {# Matches the white navbar in both system modes (the page itself stays #}
+  {# light in dark mode), so the status bar / toolbar blends with the header. #}
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Waypoint">
+  {# "default" = dark status-bar text on a light bar, laid out above the page: #}
+  {# readable in light and dark mode because the header is always white. #}
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   {% load static %}
   <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
@@ -75,26 +86,66 @@
     .wp-dialog .wp-dialog-ok:hover { background: #4f46e5; }
     .wp-dialog .wp-dialog-ok.danger { background: #ef4444; }
     .wp-dialog .wp-dialog-ok.danger:hover { background: #dc2626; }
-    @media (max-width: 767px) { .wp-dialog textarea { font-size: 16px; } }
+    .wp-dialog { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; }
+    @media (max-width: 767px), (pointer: coarse) { .wp-dialog textarea { font-size: 16px; } }
 
-    /* Belt-and-suspenders alongside the viewport meta tag's maximum-scale/
-       user-scalable=no above: iOS Safari auto-zooms on focus when a text
-       input's font-size is under 16px — most inputs here use Tailwind's
-       text-sm (14px). Mobile only; desktop keeps text-sm. */
-    @media (max-width: 767px) {
-      input[type="text"], input[type="search"], input[type="email"],
+    /* iOS Safari zooms in when a text field under 16px gets focus — most
+       inputs here use Tailwind's text-sm (14px). Phones and touch tablets
+       (iPad) get 16px; desktop keeps text-sm. Pinch-zoom is left enabled. */
+    @media (max-width: 767px), (pointer: coarse) {
+      input:not([type]), input[type="text"], input[type="search"], input[type="email"],
       input[type="password"], input[type="number"], input[type="tel"],
-      input[type="url"], textarea, select {
-        font-size: 16px;
+      input[type="url"], input[type="date"], input[type="time"],
+      input[type="datetime-local"], textarea, select {
+        font-size: 16px !important;
       }
     }
+
+    /* ── Safe areas (notch, Dynamic Island, home indicator) ──────────────
+       With viewport-fit=cover the page runs under them; these insets are 0
+       on screens without them, so nothing changes elsewhere. */
+    body {
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    .wp-safe-top { padding-top: env(safe-area-inset-top); }
+    .wp-safe-bottom { padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important; }
+    /* Full-screen overlays (modals): keep their content inside the safe area. */
+    .wp-safe-pad {
+      padding-top: max(1rem, env(safe-area-inset-top)) !important;
+      padding-right: max(1rem, env(safe-area-inset-right)) !important;
+      padding-bottom: max(1rem, env(safe-area-inset-bottom)) !important;
+      padding-left: max(1rem, env(safe-area-inset-left)) !important;
+    }
+
+    /* "Update available" notice — plain CSS, bottom of the screen, clear of
+       the home indicator. */
+    .wp-update {
+      position: fixed; z-index: 3000; left: 50%; transform: translateX(-50%);
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      width: max-content; max-width: calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+      display: flex; align-items: center; gap: .75rem;
+      background: #0f172a; color: #fff; border-radius: .75rem; padding: .625rem .75rem .625rem 1rem;
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, .5); font-size: .875rem;
+    }
+    .wp-update[hidden] { display: none; }
+    .wp-update button { font: inherit; font-weight: 600; border: 0; cursor: pointer; border-radius: .5rem; min-height: 36px; }
+    .wp-update .wp-update-reload { background: #6366f1; color: #fff; padding: .375rem .875rem; }
+    .wp-update .wp-update-dismiss { background: transparent; color: #cbd5e1; padding: .375rem .5rem; }
+
+    /* Privacy cover: hides the screen while the app is in the background. */
+    .wp-privacy-cover {
+      position: fixed; inset: 0; z-index: 2147483647; background: #f8fafc;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wp-privacy-cover[hidden] { display: none; }
   </style>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="h-full flex flex-col font-sans text-slate-800 antialiased">
 
   <!-- Navbar -->
-  <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-40">
+  <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-40 wp-safe-top">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-14">
         <!-- Logo -->
@@ -328,7 +379,7 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-100 mt-auto">
+  <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-100 mt-auto wp-safe-bottom">
     Waypoint &mdash; self-hosted &mdash;
     <span class="font-mono" title="git commit">{{ APP_VERSION }}</span>
     &mdash; <a href="{% url 'terms' %}" class="hover:text-brand">Terms</a>
@@ -350,6 +401,26 @@
       </div>
     </form>
   </dialog>
+
+  <!-- "Update available" notice, shown by pwa.js when a new version has been
+       deployed while the app is open. Never reloads on its own. -->
+  <div id="update-notice" class="wp-update" role="status" hidden>
+    <span>A new version of Waypoint is available.</span>
+    <button type="button" id="update-reload" class="wp-update-reload">Reload</button>
+    <button type="button" id="update-dismiss" class="wp-update-dismiss" aria-label="Not now">Later</button>
+  </div>
+
+  {% if user.is_authenticated %}
+  <!-- Privacy cover: shown by pwa.js while the page is hidden (app switcher),
+       so private notes and reviews aren't left on screen. Best effort: iOS
+       may still capture its app-switcher snapshot first. -->
+  <div id="privacy-cover" class="wp-privacy-cover" hidden aria-hidden="true">
+    <svg class="w-12 h-12" viewBox="4 1 16 22" aria-hidden="true">
+      <path fill="#6366f1" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+      <path fill="#fff" d="M12 6l.9 2.6 2.7.1-2.1 1.6.7 2.7L12 11.4l-2.2 1.6.7-2.7-2.1-1.6 2.7-.1z"/>
+    </svg>
+  </div>
+  {% endif %}
 
   <!-- HTMX CSRF setup -->
   <script>
@@ -504,56 +575,14 @@
         e.detail.issueRequest(true);
       });
     });
-    // PWA: the service worker lives at the site root so it covers every page.
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => {
-        // Retire the old worker that was registered from /static/ (it could
-        // only ever see /static/ requests).
-        if (new URL(r.scope).pathname.startsWith("{% get_static_prefix %}")) r.unregister();
-      })).catch(() => {});
-      navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: '/' }).catch(() => {});
-    }
-
-    (function () {
-      const banner = document.getElementById('install-banner');
-      if (!banner) return;
-      const KEY = 'wp_install_dismissed';
-      const installed = window.matchMedia('(display-mode: standalone)').matches
-        || window.navigator.standalone === true;
-      let dismissed = false;
-      try { dismissed = localStorage.getItem(KEY) === '1'; } catch (e) {}
-      if (installed || dismissed) return;
-
-      document.getElementById('install-dismiss').addEventListener('click', () => {
-        banner.classList.add('hidden');
-        try { localStorage.setItem(KEY, '1'); } catch (e) {}
-      });
-
-      // iPhone/iPad (incl. iPadOS, which reports itself as a Mac) have no
-      // install prompt API — installing is only via Share → Add to Home Screen.
-      const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
-        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      if (isIOS) {
-        document.getElementById('install-text-ios').classList.remove('hidden');
-        banner.classList.remove('hidden');
-        return;
-      }
-
-      // Chrome/Edge/Android: offer the browser's own install prompt.
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        const btn = document.getElementById('install-btn');
-        document.getElementById('install-text-prompt').classList.remove('hidden');
-        btn.classList.remove('hidden');
-        banner.classList.remove('hidden');
-        btn.addEventListener('click', async () => {
-          e.prompt();
-          await e.userChoice;
-          banner.classList.add('hidden');
-        }, { once: true });
-      });
-      window.addEventListener('appinstalled', () => banner.classList.add('hidden'));
-    })();
+  </script>
+  <script src="{% static 'js/pwa.js' %}"></script>
+  <script>
+    WaypointPWA.init({
+      enabled: {{ PWA_ENABLED|yesno:"true,false" }},
+      swUrl: "{% url 'service_worker' %}",
+      staticPrefix: "{% get_static_prefix %}",
+    });
   </script>
   {% block extra_js %}{% endblock %}
 </body>

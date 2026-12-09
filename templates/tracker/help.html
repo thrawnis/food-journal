@@ -32,6 +32,7 @@
       <li><a href="#map" class="text-brand hover:underline">Map &amp; nearby search</a></li>
       <li><a href="#import-export" class="text-brand hover:underline">Import &amp; export</a></li>
       <li><a href="#activity" class="text-brand hover:underline">Activity feed</a></li>
+      <li><a href="#home-screen" class="text-brand hover:underline">Waypoint on your home screen</a></li>
       <li><a href="#security" class="text-brand hover:underline">Account &amp; security</a></li>
       <li><a href="#roles" class="text-brand hover:underline">Roles: superuser &amp; admin</a></li>
     </ul>
@@ -185,6 +186,29 @@
     <div class="mt-3 text-sm">
       <a href="{% url 'activity_feed' %}" class="font-semibold text-brand hover:underline">Your activity →</a>
     </div>
+  </section>
+
+  <section id="home-screen" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 scroll-mt-20">
+    <h2 class="text-lg font-bold text-slate-900">Waypoint on your home screen</h2>
+    <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+      You can add Waypoint to your iPhone or iPad home screen and open it like an app: full screen,
+      without Safari's address bar. In <strong>Safari</strong>, tap <strong>Share</strong>, then
+      <strong>Add to Home Screen</strong>, then <strong>Add</strong>. (On Android or a computer,
+      use the browser's <strong>Install</strong> option.)
+    </p>
+    <ul class="list-disc list-inside text-sm text-slate-600 mt-2 space-y-1 leading-relaxed">
+      <li>The first time you open it from the home screen you'll need to <strong>sign in again</strong>:
+        the home-screen app keeps its own sign-in, separate from Safari. Your passkey works there too.</li>
+      <li>Waypoint needs a connection. If the server can't be reached you'll see a
+        <strong>"Can't reach the server"</strong> screen with a <strong>Try again</strong> button.
+        Your waypoints, notes and photos are never stored on the device for offline use.</li>
+      <li>When a new version comes out, you'll get it the next time you open the app, or you'll see a
+        small <strong>"A new version is available — Reload"</strong> notice. It never reloads by
+        itself, so nothing you're typing is lost.</li>
+      <li>When you switch away from the app, Waypoint covers the screen so your private notes don't
+        show in the app switcher. iPhone may still take its own snapshot before that happens.</li>
+      <li>Links to other sites, like Google Maps, open in Safari or the Maps app.</li>
+    </ul>
   </section>
 
   <section id="security" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 scroll-mt-20">
